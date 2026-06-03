@@ -1,0 +1,13 @@
+<template>
+    <lightning-card title="Upload Signature">
+        <div class="slds-p-around_medium">
+            <lightning-file-upload
+                label="Upload signature image"
+                name="fileUploader"
+                accept=".png,.jpg,.jpeg"
+                record-id={recordId}
+                onuploadfinished={handleUploadFinished}>
+            </lightning-file-upload>
+        </div>
+    </lightning-card>
+</template>

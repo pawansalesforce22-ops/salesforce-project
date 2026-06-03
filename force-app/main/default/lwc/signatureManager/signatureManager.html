@@ -1,0 +1,114 @@
+<template>
+    <lightning-card title="Signature Management" icon-name="standard:signature">
+        <div class="slds-p-around_medium">
+            <!-- Signature Owner Information -->
+            <div class="slds-grid slds-wrap slds-gutters">
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-input
+                        label="Account Name"
+                        value={accountName}
+                        readonly>
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-input
+                        label="Signature Owner"
+                        value={signatureOwnerName}
+                        readonly>
+                    </lightning-input>
+                </div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="slds-m-top_medium slds-box slds-box_small">
+                <h3 class="slds-text-heading_small slds-m-bottom_small">Upload New Signature</h3>
+                <lightning-file-upload
+                    label=""
+                    name="signatureUploader"
+                    accept={acceptedFormats}
+                    record-id={recordId}
+                    multiple="false"
+                    onuploadfinished={handleUploadFinished}
+                    disabled={isUploadDisabled}
+                    message="Select signature image file (PNG, JPG, JPEG, GIF)">
+                </lightning-file-upload>
+                <div class="slds-m-top_x-small">
+                    <lightning-helptext 
+                        content="File will be automatically renamed to: Signature - {Account Name} - {Current Date}">
+                    </lightning-helptext>
+                </div>
+            </div>
+
+            <!-- Current Signatures Section -->
+            <div if:true={hasSignatures} class="slds-m-top_medium">
+                <h3 class="slds-text-heading_small slds-m-bottom_small">Current Signatures</h3>
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <template for:each={signatures} for:item="signature">
+                        <div key={signature.Id} class="slds-col slds-size_1-of-2 slds-medium-size_1-of-3 slds-large-size_1-of-4">
+                            <div class="slds-card slds-card_boundary">
+                                <div class="slds-card__header slds-grid">
+                                    <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                        <div class="slds-media__body">
+                                            <h2 class="slds-card__header-title">
+                                                <span class="slds-text-heading_small slds-truncate" title={signature.Title}>
+                                                    {signature.Title}
+                                                </span>
+                                            </h2>
+                                        </div>
+                                    </header>
+                                </div>
+                                <div class="slds-card__body slds-card__body_inner">
+                                    <!-- Signature Preview -->
+                                    <div class="slds-align_absolute-center slds-m-bottom_small">
+                                        <img 
+                                            src={signature.DownloadUrl} 
+                                            alt={signature.Title}
+                                            class="signature-preview"
+                                            onerror={handleImageError}
+                                        />
+                                    </div>
+                                    
+                                    <!-- Signature Details -->
+                                    <div class="slds-grid slds-wrap slds-text-body_small">
+                                        <div class="slds-col slds-size_1-of-1 slds-m-bottom_x-small">
+                                            <strong>Type:</strong> {signature.FileType}
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-1 slds-m-bottom_x-small">
+                                            <strong>Size:</strong> {signature.FormattedSize}
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-1">
+                                            <strong>Uploaded:</strong> {signature.FormattedDate}
+                                        </div>
+                                    </div>
+                                </div>
+                                <footer class="slds-card__footer">
+                                    <a href={signature.DownloadUrl} target="_blank" rel="noopener" 
+                                       class="slds-button slds-button_neutral slds-button_stretch">
+                                        <lightning-icon icon-name="utility:download" size="x-small" class="slds-button__icon slds-button__icon_left"></lightning-icon>
+                                        Download
+                                    </a>
+                                </footer>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div if:false={hasSignatures} class="slds-m-top_large">
+                <div class="slds-align_absolute-center">
+                    <div class="slds-box slds-box_small slds-align_absolute-center slds-text-align_center">
+                        <lightning-icon icon-name="standard:file" size="large" class="slds-m-bottom_small"></lightning-icon>
+                        <h3 class="slds-text-heading_small slds-m-bottom_x-small">No Signatures Found</h3>
+                        <p class="slds-text-body_regular">Upload your first signature using the uploader above.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Display -->
+            <div if:true={error} class="slds-m-top_medium">
+                <lightning-alert variant="error" message={error}></lightning-alert>
+            </div>
+        </div>
+    </lightning-card>
+</template>
